@@ -1,0 +1,11 @@
+cat > .gitignore << 'EOF'
+data/
+*.csv
+*.zip
+_output/
+output/
+__pycache__/
+.ipynb_checkpoints/
+*_files/
+.venv/
+EOF
