@@ -1,0 +1,48 @@
+---
+title: "Module 2 Assignment: Spark SQL and DataFrames"
+author: "Nutchanon Chaiyaratana"
+format:
+  html: default
+  docx: default
+execute:
+  echo: true
+  eval: true
+  jupyter: labvenv
+---
+
+## GitHub Repository
+
+https://github.com/Nutchanon-Gee/assignment2-nutchanon.gee
+
+## Introduction
+
+This assignment uses Apache Spark SQL to create relational tables from the Lightcast job postings dataset and analyze job roles, salaries, companies, and location trends.
+
+## Step 1: Load the Dataset into Spark
+
+```{python}
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col, monotonically_increasing_id, count, avg, round, year, month, to_date
+```
+
+```{python}
+spark = SparkSession.builder \
+    .config("spark.driver.host", "localhost") \
+    .appName("JobPostingsAnalysis") \
+    .getOrCreate()
+
+spark.catalog.clearCache()
+```
+
+```{python}
+df = spark.read.option("header", "true") \
+    .option("inferSchema", "true") \
+    .option("multiLine", "true") \
+    .option("escape", "\"") \
+    .csv("data/lightcast_job_postings.csv")
+
+df.createOrReplaceTempView("raw_job_postings")
+
+print("Total rows:", df.count())
+print("Total columns:", len(df.columns))
+```
