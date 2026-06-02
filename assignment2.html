@@ -59,7 +59,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="assignment2_files/libs/clipboard/clipboard.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="assignment2_files/libs/clipboard/clipboard.min.js"></script>
 <script src="assignment2_files/libs/quarto-html/quarto.js" type="module"></script>
 <script src="assignment2_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="assignment2_files/libs/quarto-html/axe/axe-check.js" type="module"></script>
@@ -71,6 +71,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="assignment2_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="assignment2_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="assignment2_files/libs/bootstrap/bootstrap-583785cee8016e208cac6d3d33a901dd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
 </head>
@@ -117,11 +120,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="step-1-load-the-dataset-into-spark" class="level2">
 <h2 class="anchored" data-anchor-id="step-1-load-the-dataset-into-spark">Step 1: Load the Dataset into Spark</h2>
-<div id="30883461" class="cell" data-execution_count="1">
+<div id="00cf0741" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyspark.sql <span class="im">import</span> SparkSession</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyspark.sql.functions <span class="im">import</span> col, monotonically_increasing_id, count, avg, <span class="bu">round</span>, year, month, to_date</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="dfa9b810" class="cell" data-execution_count="2">
+<div id="38779dfc" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>spark <span class="op">=</span> SparkSession.builder <span class="op">\</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    .config(<span class="st">"spark.driver.host"</span>, <span class="st">"localhost"</span>) <span class="op">\</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    .appName(<span class="st">"JobPostingsAnalysis"</span>) <span class="op">\</span></span>
@@ -133,10 +136,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
 Setting default log level to "WARN".
 To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/06/02 03:27:49 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable</code></pre>
+26/06/02 03:45:28 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable</code></pre>
 </div>
 </div>
-<div id="ec280f35" class="cell" data-execution_count="3">
+<div id="5d9a4ae1" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> spark.read.option(<span class="st">"header"</span>, <span class="st">"true"</span>) <span class="op">\</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    .option(<span class="st">"inferSchema"</span>, <span class="st">"true"</span>) <span class="op">\</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    .option(<span class="st">"multiLine"</span>, <span class="st">"true"</span>) <span class="op">\</span></span>
@@ -148,7 +151,7 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Total rows:"</span>, df.count())</span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Total columns:"</span>, <span class="bu">len</span>(df.columns))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>[Stage 0:&gt;                                                          (0 + 1) / 1]                                                                                [Stage 1:&gt;                                                          (0 + 1) / 1]                                                                                26/06/02 03:28:06 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+<pre><code>[Stage 0:&gt;                                                          (0 + 1) / 1]                                                                                [Stage 1:&gt;                                                          (0 + 1) / 1]                                                                                26/06/02 03:45:42 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
 [Stage 2:&gt;                                                          (0 + 1) / 1]</code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
@@ -159,6 +162,530 @@ Total columns: 131</code></pre>
 <pre><code>                                                                                </code></pre>
 </div>
 </div>
+</section>
+<section id="step-2-create-relational-tables-in-spark-sql" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-create-relational-tables-in-spark-sql">Step 2: Create Relational Tables in Spark SQL</h2>
+<p>The original Lightcast dataset contains job posting, company, industry, and location fields in one large table. In this step, I restructure the dataset into four relational tables: <code>companies</code>, <code>industries</code>, <code>locations</code>, and <code>job_postings</code>. The <code>job_postings</code> table acts as the main fact table and uses foreign keys to reference the other three tables.</p>
+<section id="create-companies-table" class="level3">
+<h3 class="anchored" data-anchor-id="create-companies-table">Create Companies Table</h3>
+<div id="508ea5d7" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>companies_df <span class="op">=</span> df.select(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"COMPANY"</span>).alias(<span class="st">"company_id"</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"COMPANY"</span>).alias(<span class="st">"company"</span>),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"COMPANY_NAME"</span>).alias(<span class="st">"company_name"</span>),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"COMPANY_RAW"</span>).alias(<span class="st">"company_raw"</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"COMPANY_IS_STAFFING"</span>).alias(<span class="st">"company_is_staffing"</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>).dropDuplicates([<span class="st">"company_id"</span>])</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>companies_df.createOrReplaceTempView(<span class="st">"companies"</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Companies table rows:"</span>, companies_df.count())</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>companies_df.limit(<span class="dv">5</span>).toPandas()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>[Stage 5:&gt;                                                          (0 + 1) / 1]                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Companies table rows: 12303</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>[Stage 11:&gt;                                                         (0 + 1) / 1]                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">company_id</th>
+<th data-quarto-table-cell-role="th">company</th>
+<th data-quarto-table-cell-role="th">company_name</th>
+<th data-quarto-table-cell-role="th">company_raw</th>
+<th data-quarto-table-cell-role="th">company_is_staffing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>0.0</td>
+<td>0.0</td>
+<td>Unclassified</td>
+<td>I20 Technologies</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>12.0</td>
+<td>12.0</td>
+<td>Adecco</td>
+<td>Unknown</td>
+<td>True</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>20.0</td>
+<td>20.0</td>
+<td>Amazon</td>
+<td>Amazon</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>42.0</td>
+<td>42.0</td>
+<td>Johnson &amp; Johnson</td>
+<td>Johnson &amp; Johnson</td>
+<td>False</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="create-industries-table" class="level3">
+<h3 class="anchored" data-anchor-id="create-industries-table">Create Industries Table</h3>
+<div id="4380bd3d" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>industries_df <span class="op">=</span> df.select(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"NAICS_2022_6"</span>).alias(<span class="st">"naics_2022_6"</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"NAICS_2022_6_NAME"</span>).alias(<span class="st">"naics_2022_6_name"</span>),</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"SOC_5"</span>).alias(<span class="st">"soc_code"</span>),</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"SOC_5_NAME"</span>).alias(<span class="st">"soc_name"</span>),</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"LOT_SPECIALIZED_OCCUPATION_NAME"</span>).alias(<span class="st">"specialized_occupation"</span>),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"LOT_OCCUPATION_GROUP"</span>).alias(<span class="st">"occupation_group"</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>).dropDuplicates()</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>industries_df <span class="op">=</span> industries_df.withColumn(</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"industry_id"</span>,</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    monotonically_increasing_id()</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>industries_df <span class="op">=</span> industries_df.select(</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"industry_id"</span>,</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"naics_2022_6"</span>,</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"naics_2022_6_name"</span>,</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"soc_code"</span>,</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"soc_name"</span>,</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"specialized_occupation"</span>,</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"occupation_group"</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>industries_df.createOrReplaceTempView(<span class="st">"industries"</span>)</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Industries table rows:"</span>, industries_df.count())</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>industries_df.limit(<span class="dv">5</span>).toPandas()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>[Stage 14:&gt;                                                         (0 + 1) / 1]                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Industries table rows: 3346</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>[Stage 20:&gt;                                                         (0 + 1) / 1]                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">industry_id</th>
+<th data-quarto-table-cell-role="th">naics_2022_6</th>
+<th data-quarto-table-cell-role="th">naics_2022_6_name</th>
+<th data-quarto-table-cell-role="th">soc_code</th>
+<th data-quarto-table-cell-role="th">soc_name</th>
+<th data-quarto-table-cell-role="th">specialized_occupation</th>
+<th data-quarto-table-cell-role="th">occupation_group</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>0</td>
+<td>541613</td>
+<td>Marketing Consulting Services</td>
+<td>15-2051</td>
+<td>Data Scientists</td>
+<td>SAP Analyst / Admin</td>
+<td>2310</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>1</td>
+<td>311513</td>
+<td>Cheese Manufacturing</td>
+<td>15-2051</td>
+<td>Data Scientists</td>
+<td>Data Analyst</td>
+<td>2311</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2</td>
+<td>522110</td>
+<td>Commercial Banking</td>
+<td>15-2051</td>
+<td>Data Scientists</td>
+<td>SAP Analyst / Admin</td>
+<td>2310</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>3</td>
+<td>485310</td>
+<td>Taxi and Ridesharing Services</td>
+<td>15-2051</td>
+<td>Data Scientists</td>
+<td>Data Analyst</td>
+<td>2311</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>4</td>
+<td>713990</td>
+<td>All Other Amusement and Recreation Industries</td>
+<td>15-2051</td>
+<td>Data Scientists</td>
+<td>Data Analyst</td>
+<td>2311</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="create-locations-table" class="level3">
+<h3 class="anchored" data-anchor-id="create-locations-table">Create Locations Table</h3>
+<div id="604c9210" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>locations_df <span class="op">=</span> df.select(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"LOCATION"</span>).alias(<span class="st">"location"</span>),</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"CITY_NAME"</span>).alias(<span class="st">"city_name"</span>),</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"STATE_NAME"</span>).alias(<span class="st">"state_name"</span>),</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"COUNTY_NAME"</span>).alias(<span class="st">"county_name"</span>),</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"MSA"</span>).alias(<span class="st">"msa"</span>),</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"MSA_NAME"</span>).alias(<span class="st">"msa_name"</span>)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>).dropDuplicates()</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>locations_df <span class="op">=</span> locations_df.withColumn(</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"location_id"</span>,</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    monotonically_increasing_id()</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>locations_df <span class="op">=</span> locations_df.select(</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"location_id"</span>,</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"location"</span>,</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"city_name"</span>,</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"state_name"</span>,</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"county_name"</span>,</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"msa"</span>,</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"msa_name"</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>locations_df.createOrReplaceTempView(<span class="st">"locations"</span>)</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Locations table rows:"</span>, locations_df.count())</span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>locations_df.limit(<span class="dv">5</span>).toPandas()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>[Stage 23:&gt;                                                         (0 + 1) / 1]                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Locations table rows: 5174</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>[Stage 29:&gt;                                                         (0 + 1) / 1]                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">location_id</th>
+<th data-quarto-table-cell-role="th">location</th>
+<th data-quarto-table-cell-role="th">city_name</th>
+<th data-quarto-table-cell-role="th">state_name</th>
+<th data-quarto-table-cell-role="th">county_name</th>
+<th data-quarto-table-cell-role="th">msa</th>
+<th data-quarto-table-cell-role="th">msa_name</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>0</td>
+<td>{\n&nbsp;&nbsp;"lat": 35.79154,\n&nbsp;&nbsp;"lon": -78.7811169\n}</td>
+<td>Cary, NC</td>
+<td>North Carolina</td>
+<td>Wake, NC</td>
+<td>39580</td>
+<td>Raleigh-Cary, NC</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>1</td>
+<td>{\n&nbsp;&nbsp;"lat": 32.5359683,\n&nbsp;&nbsp;"lon": -85.8932923\n}</td>
+<td>Tallassee, AL</td>
+<td>Alabama</td>
+<td>Elmore, AL</td>
+<td>33860</td>
+<td>Montgomery, AL</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2</td>
+<td>{\n&nbsp;&nbsp;"lat": 39.9929821,\n&nbsp;&nbsp;"lon": -83.001221\n}</td>
+<td>Columbus, OH</td>
+<td>Ohio</td>
+<td>Franklin, OH</td>
+<td>18140</td>
+<td>Columbus, OH</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>3</td>
+<td>{\n&nbsp;&nbsp;"lat": 33.8732279,\n&nbsp;&nbsp;"lon": -78.6141798\n}</td>
+<td>Little River, SC</td>
+<td>South Carolina</td>
+<td>Horry, SC</td>
+<td>34820</td>
+<td>Myrtle Beach-Conway-North Myrtle Beach, SC-NC</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>4</td>
+<td>{\n&nbsp;&nbsp;"lat": 36.9685219,\n&nbsp;&nbsp;"lon": -86.4808043\n}</td>
+<td>Bowling Green, KY</td>
+<td>Kentucky</td>
+<td>Warren, KY</td>
+<td>14540</td>
+<td>Bowling Green, KY</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="create-job-postings-table" class="level3">
+<h3 class="anchored" data-anchor-id="create-job-postings-table">Create Job Postings Table</h3>
+<div id="d5fff360" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Join raw job postings with industries to attach industry_id</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>job_with_industry <span class="op">=</span> df.join(</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    industries_df,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    (</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>        (df[<span class="st">"NAICS_2022_6"</span>] <span class="op">==</span> industries_df[<span class="st">"naics_2022_6"</span>]) <span class="op">&amp;</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>        (df[<span class="st">"NAICS_2022_6_NAME"</span>] <span class="op">==</span> industries_df[<span class="st">"naics_2022_6_name"</span>]) <span class="op">&amp;</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>        (df[<span class="st">"SOC_5"</span>] <span class="op">==</span> industries_df[<span class="st">"soc_code"</span>]) <span class="op">&amp;</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>        (df[<span class="st">"SOC_5_NAME"</span>] <span class="op">==</span> industries_df[<span class="st">"soc_name"</span>]) <span class="op">&amp;</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>        (df[<span class="st">"LOT_SPECIALIZED_OCCUPATION_NAME"</span>] <span class="op">==</span> industries_df[<span class="st">"specialized_occupation"</span>]) <span class="op">&amp;</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>        (df[<span class="st">"LOT_OCCUPATION_GROUP"</span>] <span class="op">==</span> industries_df[<span class="st">"occupation_group"</span>])</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"left"</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Join with locations to attach location_id</span></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>job_with_keys <span class="op">=</span> job_with_industry.join(</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>    locations_df,</span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>    (</span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>        (job_with_industry[<span class="st">"LOCATION"</span>] <span class="op">==</span> locations_df[<span class="st">"location"</span>]) <span class="op">&amp;</span></span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>        (job_with_industry[<span class="st">"CITY_NAME"</span>] <span class="op">==</span> locations_df[<span class="st">"city_name"</span>]) <span class="op">&amp;</span></span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>        (job_with_industry[<span class="st">"STATE_NAME"</span>] <span class="op">==</span> locations_df[<span class="st">"state_name"</span>]) <span class="op">&amp;</span></span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a>        (job_with_industry[<span class="st">"COUNTY_NAME"</span>] <span class="op">==</span> locations_df[<span class="st">"county_name"</span>]) <span class="op">&amp;</span></span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>        (job_with_industry[<span class="st">"MSA"</span>] <span class="op">==</span> locations_df[<span class="st">"msa"</span>]) <span class="op">&amp;</span></span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a>        (job_with_industry[<span class="st">"MSA_NAME"</span>] <span class="op">==</span> locations_df[<span class="st">"msa_name"</span>])</span>
+<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"left"</span></span>
+<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a>job_postings_df <span class="op">=</span> job_with_keys.select(</span>
+<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"ID"</span>].alias(<span class="st">"id"</span>),</span>
+<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"TITLE_CLEAN"</span>].alias(<span class="st">"title_clean"</span>),</span>
+<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"COMPANY"</span>].alias(<span class="st">"company_id"</span>),</span>
+<span id="cb20-33"><a href="#cb20-33" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"industry_id"</span>),</span>
+<span id="cb20-34"><a href="#cb20-34" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"EMPLOYMENT_TYPE_NAME"</span>].alias(<span class="st">"employment_type_name"</span>),</span>
+<span id="cb20-35"><a href="#cb20-35" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"REMOTE_TYPE_NAME"</span>].alias(<span class="st">"remote_type_name"</span>),</span>
+<span id="cb20-36"><a href="#cb20-36" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"BODY"</span>].alias(<span class="st">"body"</span>),</span>
+<span id="cb20-37"><a href="#cb20-37" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"MIN_YEARS_EXPERIENCE"</span>].alias(<span class="st">"min_years_experience"</span>),</span>
+<span id="cb20-38"><a href="#cb20-38" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"MAX_YEARS_EXPERIENCE"</span>].alias(<span class="st">"max_years_experience"</span>),</span>
+<span id="cb20-39"><a href="#cb20-39" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"SALARY"</span>].alias(<span class="st">"salary"</span>),</span>
+<span id="cb20-40"><a href="#cb20-40" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"SALARY_FROM"</span>].alias(<span class="st">"salary_from"</span>),</span>
+<span id="cb20-41"><a href="#cb20-41" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"SALARY_TO"</span>].alias(<span class="st">"salary_to"</span>),</span>
+<span id="cb20-42"><a href="#cb20-42" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"location_id"</span>),</span>
+<span id="cb20-43"><a href="#cb20-43" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"POSTED"</span>].alias(<span class="st">"posted"</span>),</span>
+<span id="cb20-44"><a href="#cb20-44" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"EXPIRED"</span>].alias(<span class="st">"expired"</span>),</span>
+<span id="cb20-45"><a href="#cb20-45" aria-hidden="true" tabindex="-1"></a>    df[<span class="st">"DURATION"</span>].alias(<span class="st">"duration"</span>)</span>
+<span id="cb20-46"><a href="#cb20-46" aria-hidden="true" tabindex="-1"></a>).dropDuplicates([<span class="st">"id"</span>])</span>
+<span id="cb20-47"><a href="#cb20-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-48"><a href="#cb20-48" aria-hidden="true" tabindex="-1"></a>job_postings_df.createOrReplaceTempView(<span class="st">"job_postings"</span>)</span>
+<span id="cb20-49"><a href="#cb20-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-50"><a href="#cb20-50" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Job postings table rows:"</span>, job_postings_df.count())</span>
+<span id="cb20-51"><a href="#cb20-51" aria-hidden="true" tabindex="-1"></a>job_postings_df.select(</span>
+<span id="cb20-52"><a href="#cb20-52" aria-hidden="true" tabindex="-1"></a>    <span class="st">"id"</span>,</span>
+<span id="cb20-53"><a href="#cb20-53" aria-hidden="true" tabindex="-1"></a>    <span class="st">"title_clean"</span>,</span>
+<span id="cb20-54"><a href="#cb20-54" aria-hidden="true" tabindex="-1"></a>    <span class="st">"company_id"</span>,</span>
+<span id="cb20-55"><a href="#cb20-55" aria-hidden="true" tabindex="-1"></a>    <span class="st">"industry_id"</span>,</span>
+<span id="cb20-56"><a href="#cb20-56" aria-hidden="true" tabindex="-1"></a>    <span class="st">"location_id"</span>,</span>
+<span id="cb20-57"><a href="#cb20-57" aria-hidden="true" tabindex="-1"></a>    <span class="st">"salary"</span>,</span>
+<span id="cb20-58"><a href="#cb20-58" aria-hidden="true" tabindex="-1"></a>    <span class="st">"posted"</span></span>
+<span id="cb20-59"><a href="#cb20-59" aria-hidden="true" tabindex="-1"></a>).limit(<span class="dv">5</span>).toPandas()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>[Stage 32:&gt;                                                         (0 + 1) / 1]                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Job postings table rows: 72477</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>[Stage 38:&gt;   (0 + 1) / 1][Stage 39:&gt;   (0 + 1) / 1][Stage 40:&gt;   (0 + 0) / 1][Stage 38:&gt;                 (0 + 1) / 1][Stage 40:&gt;                 (0 + 1) / 1][Stage 40:&gt;                                                         (0 + 1) / 1]                                                                                [Stage 40:&gt;                                                         (0 + 1) / 1][Stage 40:&gt;                 (0 + 1) / 1][Stage 44:&gt;                 (0 + 1) / 2][Stage 40:&gt;                 (0 + 1) / 1][Stage 44:=========&gt;        (1 + 1) / 2][Stage 40:&gt;                                                         (0 + 1) / 1]                                                                                [Stage 49:&gt;                                                         (0 + 2) / 2]                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">id</th>
+<th data-quarto-table-cell-role="th">title_clean</th>
+<th data-quarto-table-cell-role="th">company_id</th>
+<th data-quarto-table-cell-role="th">industry_id</th>
+<th data-quarto-table-cell-role="th">location_id</th>
+<th data-quarto-table-cell-role="th">salary</th>
+<th data-quarto-table-cell-role="th">posted</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>00006f1700b862ca01a347e70d7f251249254955</td>
+<td>cfsa system tester entry</td>
+<td>38874575.0</td>
+<td>3176.0</td>
+<td>174.0</td>
+<td>NaN</td>
+<td>9/4/2024</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>0002112a13c771f03ba68a72a3f9f59c84c4c376</td>
+<td>data analyst on site hybrid</td>
+<td>38266460.0</td>
+<td>1049.0</td>
+<td>4404.0</td>
+<td>NaN</td>
+<td>6/20/2024</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>0002da053ec8dcb9cc39a12248d845d13e071da6</td>
+<td>senior business analyst healthcare</td>
+<td>11402410.0</td>
+<td>2388.0</td>
+<td>257.0</td>
+<td>NaN</td>
+<td>9/25/2024</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>0003189dd6559dbc6cfed514f81a7581be3b7b79</td>
+<td>data analyst</td>
+<td>99500729.0</td>
+<td>1040.0</td>
+<td>3456.0</td>
+<td>NaN</td>
+<td>7/2/2024</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="check-relational-tables" class="level3">
+<h3 class="anchored" data-anchor-id="check-relational-tables">Check Relational Tables</h3>
+<div id="64d6dc12" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>table_counts <span class="op">=</span> spark.sql(<span class="st">"""</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT 'job_postings' AS table_name, COUNT(*) AS row_count FROM job_postings</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="st">UNION ALL</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT 'companies' AS table_name, COUNT(*) AS row_count FROM companies</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="st">UNION ALL</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT 'industries' AS table_name, COUNT(*) AS row_count FROM industries</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="st">UNION ALL</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT 'locations' AS table_name, COUNT(*) AS row_count FROM locations</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>table_counts.toPandas()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>[Stage 54:&gt;                                                         (0 + 1) / 1][Stage 54:&gt;   (0 + 1) / 1][Stage 55:&gt;   (0 + 1) / 1][Stage 56:&gt;   (0 + 0) / 1][Stage 54:&gt;   (0 + 1) / 1][Stage 56:&gt;   (0 + 1) / 1][Stage 57:&gt;   (0 + 0) / 1][Stage 56:&gt;                 (0 + 1) / 1][Stage 57:&gt;                 (0 + 1) / 1][Stage 56:&gt;   (0 + 1) / 1][Stage 57:&gt;   (0 + 1) / 1][Stage 59:&gt;   (0 + 0) / 1][Stage 59:&gt;                 (0 + 1) / 1][Stage 61:&gt;                 (0 + 1) / 2]                                                                                </code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">table_name</th>
+<th data-quarto-table-cell-role="th">row_count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>job_postings</td>
+<td>72477</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>companies</td>
+<td>12303</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>industries</td>
+<td>3346</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>locations</td>
+<td>5174</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
 </section>
 
 </main>

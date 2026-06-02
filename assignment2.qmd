@@ -46,3 +46,169 @@ df.createOrReplaceTempView("raw_job_postings")
 print("Total rows:", df.count())
 print("Total columns:", len(df.columns))
 ```
+## Step 2: Create Relational Tables in Spark SQL
+
+The original Lightcast dataset contains job posting, company, industry, and location fields in one large table. In this step, I restructure the dataset into four relational tables: `companies`, `industries`, `locations`, and `job_postings`. The `job_postings` table acts as the main fact table and uses foreign keys to reference the other three tables.
+
+### Create Companies Table
+
+```{python}
+companies_df = df.select(
+    col("COMPANY").alias("company_id"),
+    col("COMPANY").alias("company"),
+    col("COMPANY_NAME").alias("company_name"),
+    col("COMPANY_RAW").alias("company_raw"),
+    col("COMPANY_IS_STAFFING").alias("company_is_staffing")
+).dropDuplicates(["company_id"])
+
+companies_df.createOrReplaceTempView("companies")
+
+print("Companies table rows:", companies_df.count())
+companies_df.limit(5).toPandas()
+```
+
+### Create Industries Table
+
+```{python}
+industries_df = df.select(
+    col("NAICS_2022_6").alias("naics_2022_6"),
+    col("NAICS_2022_6_NAME").alias("naics_2022_6_name"),
+    col("SOC_5").alias("soc_code"),
+    col("SOC_5_NAME").alias("soc_name"),
+    col("LOT_SPECIALIZED_OCCUPATION_NAME").alias("specialized_occupation"),
+    col("LOT_OCCUPATION_GROUP").alias("occupation_group")
+).dropDuplicates()
+
+industries_df = industries_df.withColumn(
+    "industry_id",
+    monotonically_increasing_id()
+)
+
+industries_df = industries_df.select(
+    "industry_id",
+    "naics_2022_6",
+    "naics_2022_6_name",
+    "soc_code",
+    "soc_name",
+    "specialized_occupation",
+    "occupation_group"
+)
+
+industries_df.createOrReplaceTempView("industries")
+
+print("Industries table rows:", industries_df.count())
+industries_df.limit(5).toPandas()
+```
+
+### Create Locations Table
+
+```{python}
+locations_df = df.select(
+    col("LOCATION").alias("location"),
+    col("CITY_NAME").alias("city_name"),
+    col("STATE_NAME").alias("state_name"),
+    col("COUNTY_NAME").alias("county_name"),
+    col("MSA").alias("msa"),
+    col("MSA_NAME").alias("msa_name")
+).dropDuplicates()
+
+locations_df = locations_df.withColumn(
+    "location_id",
+    monotonically_increasing_id()
+)
+
+locations_df = locations_df.select(
+    "location_id",
+    "location",
+    "city_name",
+    "state_name",
+    "county_name",
+    "msa",
+    "msa_name"
+)
+
+locations_df.createOrReplaceTempView("locations")
+
+print("Locations table rows:", locations_df.count())
+locations_df.limit(5).toPandas()
+```
+
+### Create Job Postings Table
+
+```{python}
+# Join raw job postings with industries to attach industry_id
+job_with_industry = df.join(
+    industries_df,
+    (
+        (df["NAICS_2022_6"] == industries_df["naics_2022_6"]) &
+        (df["NAICS_2022_6_NAME"] == industries_df["naics_2022_6_name"]) &
+        (df["SOC_5"] == industries_df["soc_code"]) &
+        (df["SOC_5_NAME"] == industries_df["soc_name"]) &
+        (df["LOT_SPECIALIZED_OCCUPATION_NAME"] == industries_df["specialized_occupation"]) &
+        (df["LOT_OCCUPATION_GROUP"] == industries_df["occupation_group"])
+    ),
+    "left"
+)
+
+# Join with locations to attach location_id
+job_with_keys = job_with_industry.join(
+    locations_df,
+    (
+        (job_with_industry["LOCATION"] == locations_df["location"]) &
+        (job_with_industry["CITY_NAME"] == locations_df["city_name"]) &
+        (job_with_industry["STATE_NAME"] == locations_df["state_name"]) &
+        (job_with_industry["COUNTY_NAME"] == locations_df["county_name"]) &
+        (job_with_industry["MSA"] == locations_df["msa"]) &
+        (job_with_industry["MSA_NAME"] == locations_df["msa_name"])
+    ),
+    "left"
+)
+
+job_postings_df = job_with_keys.select(
+    df["ID"].alias("id"),
+    df["TITLE_CLEAN"].alias("title_clean"),
+    df["COMPANY"].alias("company_id"),
+    col("industry_id"),
+    df["EMPLOYMENT_TYPE_NAME"].alias("employment_type_name"),
+    df["REMOTE_TYPE_NAME"].alias("remote_type_name"),
+    df["BODY"].alias("body"),
+    df["MIN_YEARS_EXPERIENCE"].alias("min_years_experience"),
+    df["MAX_YEARS_EXPERIENCE"].alias("max_years_experience"),
+    df["SALARY"].alias("salary"),
+    df["SALARY_FROM"].alias("salary_from"),
+    df["SALARY_TO"].alias("salary_to"),
+    col("location_id"),
+    df["POSTED"].alias("posted"),
+    df["EXPIRED"].alias("expired"),
+    df["DURATION"].alias("duration")
+).dropDuplicates(["id"])
+
+job_postings_df.createOrReplaceTempView("job_postings")
+
+print("Job postings table rows:", job_postings_df.count())
+job_postings_df.select(
+    "id",
+    "title_clean",
+    "company_id",
+    "industry_id",
+    "location_id",
+    "salary",
+    "posted"
+).limit(5).toPandas()
+```
+
+### Check Relational Tables
+
+```{python}
+table_counts = spark.sql("""
+SELECT 'job_postings' AS table_name, COUNT(*) AS row_count FROM job_postings
+UNION ALL
+SELECT 'companies' AS table_name, COUNT(*) AS row_count FROM companies
+UNION ALL
+SELECT 'industries' AS table_name, COUNT(*) AS row_count FROM industries
+UNION ALL
+SELECT 'locations' AS table_name, COUNT(*) AS row_count FROM locations
+""")
+
+table_counts.toPandas()
+```
