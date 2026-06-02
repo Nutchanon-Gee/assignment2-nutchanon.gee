@@ -227,3 +227,21 @@ locations_df.toPandas().to_csv("output/locations.csv", index=False)
 
 print("Saved companies.csv, industries.csv, and locations.csv to the output folder.")
 ```
+### Validate Registered SQL Tables
+
+After registering the relational tables as Spark SQL temporary views, I ran a simple SQL query to confirm that the `job_postings` table can be queried successfully.
+
+```{python}
+top_titles_check = spark.sql("""
+SELECT 
+    title_clean,
+    COUNT(*) AS job_count
+FROM job_postings
+WHERE title_clean IS NOT NULL
+GROUP BY title_clean
+ORDER BY job_count DESC
+LIMIT 5
+""")
+
+top_titles_check.toPandas()
+```
