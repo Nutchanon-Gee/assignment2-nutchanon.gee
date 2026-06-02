@@ -120,11 +120,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="step-1-load-the-dataset-into-spark" class="level2">
 <h2 class="anchored" data-anchor-id="step-1-load-the-dataset-into-spark">Step 1: Load the Dataset into Spark</h2>
-<div id="00cf0741" class="cell" data-execution_count="1">
+<div id="0193ba7a" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyspark.sql <span class="im">import</span> SparkSession</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyspark.sql.functions <span class="im">import</span> col, monotonically_increasing_id, count, avg, <span class="bu">round</span>, year, month, to_date</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="38779dfc" class="cell" data-execution_count="2">
+<div id="5c4bb335" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>spark <span class="op">=</span> SparkSession.builder <span class="op">\</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    .config(<span class="st">"spark.driver.host"</span>, <span class="st">"localhost"</span>) <span class="op">\</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    .appName(<span class="st">"JobPostingsAnalysis"</span>) <span class="op">\</span></span>
@@ -136,10 +136,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
 Setting default log level to "WARN".
 To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/06/02 03:45:28 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable</code></pre>
+26/06/02 03:53:46 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable</code></pre>
 </div>
 </div>
-<div id="5d9a4ae1" class="cell" data-execution_count="3">
+<div id="b262727d" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> spark.read.option(<span class="st">"header"</span>, <span class="st">"true"</span>) <span class="op">\</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    .option(<span class="st">"inferSchema"</span>, <span class="st">"true"</span>) <span class="op">\</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    .option(<span class="st">"multiLine"</span>, <span class="st">"true"</span>) <span class="op">\</span></span>
@@ -151,7 +151,7 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Total rows:"</span>, df.count())</span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Total columns:"</span>, <span class="bu">len</span>(df.columns))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>[Stage 0:&gt;                                                          (0 + 1) / 1]                                                                                [Stage 1:&gt;                                                          (0 + 1) / 1]                                                                                26/06/02 03:45:42 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+<pre><code>[Stage 0:===========================================================(1 + 0) / 1]                                                                                [Stage 1:&gt;                                                          (0 + 1) / 1]                                                                                26/06/02 03:54:01 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
 [Stage 2:&gt;                                                          (0 + 1) / 1]</code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
@@ -168,7 +168,7 @@ Total columns: 131</code></pre>
 <p>The original Lightcast dataset contains job posting, company, industry, and location fields in one large table. In this step, I restructure the dataset into four relational tables: <code>companies</code>, <code>industries</code>, <code>locations</code>, and <code>job_postings</code>. The <code>job_postings</code> table acts as the main fact table and uses foreign keys to reference the other three tables.</p>
 <section id="create-companies-table" class="level3">
 <h3 class="anchored" data-anchor-id="create-companies-table">Create Companies Table</h3>
-<div id="508ea5d7" class="cell" data-execution_count="4">
+<div id="b396cb96" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>companies_df <span class="op">=</span> df.select(</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"COMPANY"</span>).alias(<span class="st">"company_id"</span>),</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"COMPANY"</span>).alias(<span class="st">"company"</span>),</span>
@@ -255,7 +255,7 @@ Total columns: 131</code></pre>
 </section>
 <section id="create-industries-table" class="level3">
 <h3 class="anchored" data-anchor-id="create-industries-table">Create Industries Table</h3>
-<div id="4380bd3d" class="cell" data-execution_count="5">
+<div id="f5be6b9e" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>industries_df <span class="op">=</span> df.select(</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"NAICS_2022_6"</span>).alias(<span class="st">"naics_2022_6"</span>),</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"NAICS_2022_6_NAME"</span>).alias(<span class="st">"naics_2022_6_name"</span>),</span>
@@ -370,7 +370,7 @@ Total columns: 131</code></pre>
 </section>
 <section id="create-locations-table" class="level3">
 <h3 class="anchored" data-anchor-id="create-locations-table">Create Locations Table</h3>
-<div id="604c9210" class="cell" data-execution_count="6">
+<div id="3954e8a9" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>locations_df <span class="op">=</span> df.select(</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"LOCATION"</span>).alias(<span class="st">"location"</span>),</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    col(<span class="st">"CITY_NAME"</span>).alias(<span class="st">"city_name"</span>),</span>
@@ -485,7 +485,7 @@ Total columns: 131</code></pre>
 </section>
 <section id="create-job-postings-table" class="level3">
 <h3 class="anchored" data-anchor-id="create-job-postings-table">Create Job Postings Table</h3>
-<div id="d5fff360" class="cell" data-execution_count="7">
+<div id="a45af180" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Join raw job postings with industries to attach industry_id</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>job_with_industry <span class="op">=</span> df.join(</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    industries_df,</span>
@@ -631,7 +631,7 @@ Total columns: 131</code></pre>
 </section>
 <section id="check-relational-tables" class="level3">
 <h3 class="anchored" data-anchor-id="check-relational-tables">Check Relational Tables</h3>
-<div id="64d6dc12" class="cell" data-execution_count="8">
+<div id="44923e79" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>table_counts <span class="op">=</span> spark.sql(<span class="st">"""</span></span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="st">SELECT 'job_postings' AS table_name, COUNT(*) AS row_count FROM job_postings</span></span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="st">UNION ALL</span></span>
@@ -644,7 +644,7 @@ Total columns: 131</code></pre>
 <span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>table_counts.toPandas()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>[Stage 54:&gt;                                                         (0 + 1) / 1][Stage 54:&gt;   (0 + 1) / 1][Stage 55:&gt;   (0 + 1) / 1][Stage 56:&gt;   (0 + 0) / 1][Stage 54:&gt;   (0 + 1) / 1][Stage 56:&gt;   (0 + 1) / 1][Stage 57:&gt;   (0 + 0) / 1][Stage 56:&gt;                 (0 + 1) / 1][Stage 57:&gt;                 (0 + 1) / 1][Stage 56:&gt;   (0 + 1) / 1][Stage 57:&gt;   (0 + 1) / 1][Stage 59:&gt;   (0 + 0) / 1][Stage 59:&gt;                 (0 + 1) / 1][Stage 61:&gt;                 (0 + 1) / 2]                                                                                </code></pre>
+<pre><code>[Stage 54:&gt;   (0 + 1) / 1][Stage 55:&gt;   (0 + 1) / 1][Stage 56:&gt;   (0 + 0) / 1][Stage 54:&gt;   (0 + 1) / 1][Stage 56:&gt;   (0 + 1) / 1][Stage 57:&gt;   (0 + 0) / 1][Stage 56:&gt;                 (0 + 1) / 1][Stage 57:&gt;                 (0 + 1) / 1][Stage 56:&gt;   (0 + 1) / 1][Stage 57:&gt;   (0 + 1) / 1][Stage 59:&gt;   (0 + 0) / 1][Stage 57:&gt;   (0 + 1) / 1][Stage 59:&gt;   (0 + 1) / 1][Stage 61:&gt;   (0 + 0) / 2][Stage 57:&gt;                 (0 + 1) / 1][Stage 61:&gt;                 (0 + 1) / 2][Stage 57:&gt;                                                         (0 + 1) / 1]                                                                                </code></pre>
 </div>
 <div class="cell-output cell-output-display" data-execution_count="8">
 <div>
@@ -683,6 +683,30 @@ Total columns: 131</code></pre>
 </table>
 
 </div>
+</div>
+</div>
+</section>
+<section id="save-relational-tables-as-csv-files" class="level3">
+<h3 class="anchored" data-anchor-id="save-relational-tables-as-csv-files">Save Relational Tables as CSV Files</h3>
+<p>The assignment recommends saving relational tables as CSV files for future reference. I save the smaller dimension tables only: <code>companies</code>, <code>industries</code>, and <code>locations</code>. I do not save the <code>job_postings</code> table because it is too large.</p>
+<div id="be535cd5" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>os.makedirs(<span class="st">"output"</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>companies_df.toPandas().to_csv(<span class="st">"output/companies.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>industries_df.toPandas().to_csv(<span class="st">"output/industries.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>locations_df.toPandas().to_csv(<span class="st">"output/locations.csv"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Saved companies.csv, industries.csv, and locations.csv to the output folder."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>[Stage 75:&gt;                                                         (0 + 1) / 1]                                                                                [Stage 78:&gt;                                                         (0 + 1) / 1]                                                                                [Stage 81:&gt;                                                         (0 + 1) / 1]</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Saved companies.csv, industries.csv, and locations.csv to the output folder.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>                                                                                </code></pre>
 </div>
 </div>
 </section>

@@ -212,3 +212,18 @@ SELECT 'locations' AS table_name, COUNT(*) AS row_count FROM locations
 
 table_counts.toPandas()
 ```
+### Save Relational Tables as CSV Files
+
+The assignment recommends saving relational tables as CSV files for future reference. I save the smaller dimension tables only: `companies`, `industries`, and `locations`. I do not save the `job_postings` table because it is too large.
+
+```{python}
+import os
+
+os.makedirs("output", exist_ok=True)
+
+companies_df.toPandas().to_csv("output/companies.csv", index=False)
+industries_df.toPandas().to_csv("output/industries.csv", index=False)
+locations_df.toPandas().to_csv("output/locations.csv", index=False)
+
+print("Saved companies.csv, industries.csv, and locations.csv to the output folder.")
+```
